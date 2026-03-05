@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Email Signature Generator | DELULU JSC</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* Giao diện App Theme Rose Gold & Dark Plum */
+            --bg-dark: #1A0F14;
+            --panel-bg: #2A1A22;
+            --primary: #DDA7A5;
+            --primary-dark: #B87D7B;
+            --text-light: #FDF6F7;
+            --border: rgba(221, 167, 165, 0.2);
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'DM Sans', sans-serif; background: var(--bg-dark); color: var(--text-light); display: flex; height: 100vh; overflow: hidden; }
+        
+        /* Layout 2 cột */
+        .left-panel { width: 450px; background: var(--panel-bg); display: flex; flex-direction: column; border-right: 1px solid var(--border); box-shadow: 2px 0 15px rgba(0,0,0,0.3); z-index: 10; }
+        .right-panel { flex: 1; padding: 40px; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow-y: auto; background: repeating-linear-gradient(45deg, #1A0F14, #1A0F14 10px, #201319 10px, #201319 20px); }
+        
+        /* Header & Tabs */
+        .app-header { padding: 20px; border-bottom: 1px solid var(--border); text-align: center; }
+        .app-header h1 { font-size: 20px; color: var(--primary); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 15px;}
+        .tabs { display: flex; gap: 5px; background: rgba(0,0,0,0.2); padding: 5px; border-radius: 8px; margin: 0 20px; }
+        .tab-btn { flex: 1; padding: 10px 5px; background: transparent; border: none; color: var(--text-light); opacity: 0.6; cursor: pointer; font-size: 12px; font-weight: bold; border-radius: 6px; transition: 0.3s; }
+        .tab-btn.active { background: var(--primary); color: var(--bg-dark); opacity: 1; }
+        
+        /* Form Content */
+        .tab-content { display: none; padding: 25px 20px; overflow-y: auto; flex: 1; }
+        .tab-content.active { display: block; }
+        
+        .form-group { margin-bottom: 18px; }
+        label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 8px; color: var(--primary); }
+        input[type="text"], input[type="url"], input[type="color"], select { width: 100%; padding: 12px; background: rgba(255,255,255,0.05); border: 1px solid var(--border); border-radius: 6px; color: white; font-family: inherit; font-size: 14px; transition: 0.3s; }
+        input:focus, select:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(221, 167, 165, 0.1); }
+        input[type="color"] { height: 45px; padding: 2px; cursor: pointer; }
+        
+        /* Template Selector */
+        .tpl-grid { display: grid; grid-template-columns: 1fr; gap: 15px; }
+        .tpl-card { border: 2px solid var(--border); border-radius: 8px; padding: 15px; cursor: pointer; background: rgba(255,255,255,0.02); transition: 0.3s; text-align: center; color: var(--text-light); font-weight: bold;}
+        .tpl-card:hover { border-color: var(--primary); background: rgba(221, 167, 165, 0.05); }
+        .tpl-card.selected { border-color: var(--primary); background: rgba(221, 167, 165, 0.1); box-shadow: 0 0 15px rgba(221, 167, 165, 0.2); }
+        
+        /* Nút Tác vụ */
+        .panel-footer { padding: 20px; border-top: 1px solid var(--border); background: var(--bg-dark); }
+        .btn-copy { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: var(--bg-dark); border: none; padding: 16px; width: 100%; border-radius: 8px; cursor: pointer; font-size: 15px; font-weight: bold; transition: 0.3s; box-shadow: 0 4px 15px rgba(221, 167, 165, 0.2); text-transform: uppercase;}
+        .btn-copy:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(221, 167, 165, 0.4); }
+
+        /* Preview Area */
+        .preview-wrapper { background: white; padding: 40px; border-radius: 12px; box-shadow: 0 20px 40px rgba(0,0,0,0.4); width: 100%; max-width: 800px; overflow-x: auto;}
+        .preview-header { color: #888; font-size: 12px; margin-bottom: 20px; border-bottom: 1px solid #eee; padding-bottom: 10px; font-family: Arial, sans-serif;}
+        
+        #signature-render { font-family: Arial, sans-serif; color: #333; line-height: 1.5; }
+    </style>
+</head>
+<body>
+
+    <div class="left-panel">
+        <div class="app-header">
+            <h1>Chữ Ký Gmail DELULU</h1>
+            <div class="tabs">
+                <button class="tab-btn active" onclick="openTab('tab-1', this)">1. Mẫu</button>
+                <button class="tab-btn" onclick="openTab('tab-2', this)">2. Thông tin</button>
+                <button class="tab-btn" onclick="openTab('tab-3', this)">3. Thiết kế</button>
+                <button class="tab-btn" onclick="openTab('tab-4', this)">4. Ảnh & CTA</button>
+            </div>
+        </div>
+
+        <div id="tab-1" class="tab-content active">
+            <div class="tpl-grid">
+                <div class="tpl-card selected" onclick="selectTemplate(1, this)">
+                    Mẫu 1: Chuyên nghiệp Cổ điển<br><span style="font-size: 11px; font-weight: normal; color: #aaa;">(Avatar trái, Kẻ sọc giữa)</span>
+                </div>
+                <div class="tpl-card" onclick="selectTemplate(2, this)">
+                    Mẫu 2: Tech-Lawyer Hiện đại<br><span style="font-size: 11px; font-weight: normal; color: #aaa;">(Avatar bo tròn trên cùng, Căn giữa)</span>
+                </div>
+                <div class="tpl-card" onclick="selectTemplate(3, this)">
+                    Mẫu 3: Doanh nghiệp Cao cấp<br><span style="font-size: 11px; font-weight: normal; color: #aaa;">(Gọn gàng, Kèm Logo Công ty riêng biệt)</span>
+                </div>
+            </div>
+        </div>
+
+        <div id="tab-2" class="tab-content">
+            <div class="form-group">
+                <label>Họ và Tên</label>
+                <input type="text" id="inp-name" value="Nguyễn Lê Bảo Ngọc" oninput="updateSig()">
+            </div>
+            <div class="form-group">
+                <label>Chức vụ | Phòng ban</label>
+                <input type="text" id="inp-title" value="Head of Legal | Founder" oninput="updateSig()">
+            </div>
+            <div class="form-group">
+                <label>Tên Công ty</label>
+                <input type="text" id="inp-company" value="DELULU Joint Stock Company" oninput="updateSig()">
+            </div>
+            <div class="form-group">
+                <label>Số điện thoại</label>
+                <input type="text" id="inp-phone" value="0876.199.186" oninput="updateSig()">
+            </div>
+            <div class="form-group">
+                <label>Email</label>
+                <input type="text" id="inp-email" value="contact@delulujsc.com" oninput="updateSig()">
+            </div>
+            <div class="form-group">
+                <label>Website</label>
+                <input type="text" id="inp-web" value="www.delulujsc.com" oninput="updateSig()">
+            </div>
+            <div class="form-group">
+                <label>Địa chỉ văn phòng</label>
+                <input type="text" id="inp-address" value="Thủ Thiêm, TP. Hồ Chí Minh" oninput="updateSig()">
+            </div>
+        </div>
+
+        <div id="tab-3" class="tab-content">
+            <div class="form-group">
+                <label>Màu chủ đạo (Thương hiệu)</label>
+                <input type="color" id="inp-color-main" value="#b8953a" oninput="updateSig()">
+            </div>
+            <div class="form-group">
+                <label>Màu chữ (Văn bản)</label>
+                <input type="color" id="inp-color-text" value="#333333" oninput="updateSig()">
+            </div>
+            <div class="form-group">
+                <label>Phông chữ (Font)</label>
+                <select id="inp-font" onchange="updateSig()">
+                    <option value="Arial, Helvetica, sans-serif">Arial</option>
+                    <option value="'Segoe UI', Tahoma, Geneva, Verdana, sans-serif">Segoe UI</option>
+                    <option value="'Times New Roman', Times, serif">Times New Roman</option>
+                    <option value="Georgia, serif">Georgia</option>
+                    <option value="'Trebuchet MS', 'Lucida Sans Unicode', sans-serif">Trebuchet MS</option>
+                </select>
+                <p style="font-size: 11px; color: #888; margin-top: 5px;">*Nên dùng font cơ bản để đảm bảo mọi máy tính đều đọc được mail không bị lỗi font.</p>
+            </div>
+        </div>
+
+        <div id="tab-4" class="tab-content">
+            <div class="form-group">
+                <label>Link Ảnh Đại Diện (Avatar)</label>
+                <input type="url" id="inp-avatar" value="https://69a3ed0fa5451cd8b062bd2d.imgix.net/CEO/Ng%E1%BB%8Dc.jpg" oninput="updateSig()">
+            </div>
+            <div class="form-group">
+                <label>Link Logo Công Ty (Tùy chọn Mẫu 3)</label>
+                <input type="url" id="inp-logo" value="https://69a3ed0fa5451cd8b062bd2d.imgix.net/de/1.png" oninput="updateSig()">
+            </div>
+            
+            <hr style="border-color: rgba(255,255,255,0.1); margin: 25px 0;">
+
+            <div class="form-group">
+                <label>Nội dung Nút CTA (Ví dụ: Mua Ebook)</label>
+                <input type="text" id="inp-cta-text" value="📕 SỞ HỮU EBOOK CONTENT 101" oninput="updateSig()">
+            </div>
+            <div class="form-group">
+                <label>Link đích của nút CTA</label>
+                <input type="url" id="inp-cta-url" value="https://docs.google.com/forms/d/e/1FAIpQLSdd3vqp_jFOYk99WOq_QngVvCwVp--hD76UnLZll5I9Gwmj3Q/viewform" oninput="updateSig()">
+            </div>
+            <div class="form-group">
+                <label>Link Banner Quảng Cáo (Thay cho Nút CTA nếu có)</label>
+                <input type="url" id="inp-banner" placeholder="Nhập link ảnh banner..." value="" oninput="updateSig()">
+                <p style="font-size: 11px; color: #888; margin-top: 5px;">*Nếu điền link banner, nút CTA chữ sẽ bị ẩn đi.</p>
+            </div>
+        </div>
+
+        <div class="panel-footer">
+            <button class="btn-copy" onclick="copySignature()">📋 Sao Chép Chữ Ký</button>
+            <p style="font-size: 11px; color: #aaa; text-align: center; margin-top: 10px;">Nhấn sao chép, mở Cài đặt Gmail và dán (Ctrl+V) vào ô chữ ký.</p>
+        </div>
+    </div>
+
+    <div class="right-panel">
+        <div class="preview-wrapper">
+            <div class="preview-header">Thư mới</div>
+            <div style="font-family: Arial; font-size: 14px; color: #444; margin-bottom: 20px;">
+                Kính gửi Quý Khách hàng,<br><br>
+                Đây là nội dung email demo. Chữ ký của bạn sẽ được hiển thị ngay bên dưới như thế này:
+                <br><br>Trân trọng,
+            </div>
+            
+            <div id="signature-render"></div>
+
+        </div>
+    </div>
+
+    <script>
+        let currentTemplate = 1;
+
+        // Logic chuyển Tab
+        function openTab(tabId, btn) {
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            btn.classList.add('active');
+        }
+
+        // Logic chọn Mẫu
+        function selectTemplate(id, card) {
+            currentTemplate = id;
+            document.querySelectorAll('.tpl-card').forEach(c => c.classList.remove('selected'));
+            card.classList.add('selected');
+            updateSig();
+        }
+
+        // HÀM TẠO HTML CHỮ KÝ (Dùng Table để tương thích 100% Gmail/Outlook)
+        function updateSig() {
+            // Lấy dữ liệu
+            const name = document.getElementById('inp-name').value || 'Tên của bạn';
+            const title = document.getElementById('inp-title').value;
+            const company = document.getElementById('inp-company').value;
+            const phone = document.getElementById('inp-phone').value;
+            const email = document.getElementById('inp-email').value;
+            const web = document.getElementById('inp-web').value;
+            const address = document.getElementById('inp-address').value;
+            
+            const colorMain = document.getElementById('inp-color-main').value;
+            const colorText = document.getElementById('inp-color-text').value;
+            const fontFam = document.getElementById('inp-font').value;
+            
+            const avatar = document.getElementById('inp-avatar').value;
+            const logo = document.getElementById('inp-logo').value;
+            
+            const ctaText = document.getElementById('inp-cta-text').value;
+            const ctaUrl = document.getElementById('inp-cta-url').value;
+            const banner = document.getElementById('inp-banner').value;
+
+            // Xử lý khối Liên hệ
+            const contactHtml = `
+                <table cellpadding="0" cellspacing="0" border="0" style="font-family: ${fontFam}; font-size: 13px; color: ${colorText}; line-height: 1.6;">
+                    ${phone ? `<tr><td width="20"><strong style="color:${colorMain};">P:</strong></td><td><a href="tel:${phone}" style="color:${colorText}; text-decoration:none;">${phone}</a></td></tr>` : ''}
+                    ${email ? `<tr><td width="20"><strong style="color:${colorMain};">E:</strong></td><td><a href="mailto:${email}" style="color:${colorText}; text-decoration:none;">${email}</a></td></tr>` : ''}
+                    ${web ? `<tr><td width="20"><strong style="color:${colorMain};">W:</strong></td><td><a href="https://${web}" target="_blank" style="color:${colorText}; text-decoration:none;">${web}</a></td></tr>` : ''}
+                    ${address ? `<tr><td width="20"><strong style="color:${colorMain};">A:</strong></td><td>${address}</td></tr>` : ''}
+                </table>
+            `;
+
+            // Xử lý khối CTA / Banner
+            let ctaHtml = '';
+            if (banner) {
+                ctaHtml = `<div style="margin-top: 15px;"><a href="${ctaUrl}" target="_blank"><img src="${banner}" alt="Promo Banner" style="max-width: 400px; height: auto; border-radius: 6px; border: none;"></a></div>`;
+            } else if (ctaText) {
+                ctaHtml = `
+                    <div style="margin-top: 15px;">
+                        <a href="${ctaUrl}" target="_blank" style="display: inline-block; background-color: ${colorMain}; color: #ffffff; padding: 10px 18px; text-decoration: none; font-size: 12px; font-weight: bold; border-radius: 4px; font-family: ${fontFam}; text-transform: uppercase;">
+                            ${ctaText}
+                        </a>
+                    </div>
+                `;
+            }
+
+            let html = '';
+
+            // MẪU 1: TRUYỀN THỐNG CỔ ĐIỂN
+            if (currentTemplate === 1) {
+                html = `
+<table cellpadding="0" cellspacing="0" border="0" style="font-family: ${fontFam};">
+    <tr>
+        <td valign="top" style="padding-right: 20px; border-right: 2px solid ${colorMain};">
+            <img src="${avatar}" alt="Avatar" width="110" height="110" style="border-radius: 50%; object-fit: cover; border: 3px solid ${colorMain}40;">
+        </td>
+        <td valign="top" style="padding-left: 20px;">
+            <h2 style="margin: 0 0 5px 0; font-size: 18px; color: ${colorMain}; text-transform: uppercase; letter-spacing: 0.5px;">${name}</h2>
+            <p style="margin: 0 0 10px 0; font-size: 14px; color: ${colorText}; font-weight: bold;">${title} <span style="color: #aaa;">|</span> ${company}</p>
+            ${contactHtml}
+            ${ctaHtml}
+        </td>
+    </tr>
+</table>`;
+            } 
+            
+            // MẪU 2: HIỆN ĐẠI CĂN GIỮA
+            else if (currentTemplate === 2) {
+                html = `
+<table cellpadding="0" cellspacing="0" border="0" style="font-family: ${fontFam}; width: 100%; max-width: 400px; text-align: center;">
+    <tr>
+        <td align="center" style="padding-bottom: 15px;">
+            <img src="${avatar}" alt="Avatar" width="100" height="100" style="border-radius: 50%; object-fit: cover; border: 2px solid ${colorMain};">
+        </td>
+    </tr>
+    <tr>
+        <td align="center">
+            <h2 style="margin: 0 0 5px 0; font-size: 20px; color: ${colorMain}; text-transform: uppercase;">${name}</h2>
+            <p style="margin: 0 0 15px 0; font-size: 13px; color: #666; font-weight: bold; letter-spacing: 1px;">${title} <br> ${company}</p>
+            <hr style="border: none; border-top: 1px dashed ${colorMain}; margin: 15px auto; width: 50px;">
+        </td>
+    </tr>
+    <tr>
+        <td align="center">
+            <p style="margin: 0; font-size: 13px; color: ${colorText}; line-height: 1.8;">
+                ${phone ? `📞 <a href="tel:${phone}" style="color:${colorText}; text-decoration:none;">${phone}</a> &nbsp;|&nbsp; ` : ''}
+                ${email ? `✉️ <a href="mailto:${email}" style="color:${colorText}; text-decoration:none;">${email}</a>` : ''}
+                ${web ? `<br>🌐 <a href="https://${web}" target="_blank" style="color:${colorText}; text-decoration:none;">${web}</a>` : ''}
+            </p>
+        </td>
+    </tr>
+    <tr>
+        <td align="center" style="padding-top: 15px;">
+            ${ctaHtml}
+        </td>
+    </tr>
+</table>`;
+            }
+
+          // MẪU 3: DOANH NGHIỆP CÓ LOGO
+            else if (currentTemplate === 3) {
+                html = `
+<table cellpadding="0" cellspacing="0" border="0" style="font-family: ${fontFam};">
+    <tr>
+        <td valign="top" style="padding-right: 25px; text-align: center;">
+            <img src="${avatar}" alt="Avatar" width="90" height="90" style="border-radius: 8px; object-fit: cover; margin-bottom: 15px;"><br>
+            ${logo ? `<img src="${logo}" alt="Logo" width="90" style="max-height: 60px; object-fit: contain;">` : ''}
+        </td>
+        <td valign="top" style="padding-left: 20px; border-left: 1px solid #ddd;">
+            <h2 style="margin: 0 0 2px 0; font-size: 18px; color: ${colorText};">${name}</h2>
+            <p style="margin: 0 0 15px 0; font-size: 13px; color: ${colorMain}; font-weight: bold;">${title}</p>
+            <table cellpadding="0" cellspacing="0" border="0" style="font-size: 12px; color: ${colorText}; line-height: 1.6;">
+                ${phone ? `<tr><td width="60"><strong>Mobile:</strong></td><td><a href="tel:${phone}" style="color:${colorText}; text-decoration:none;">${phone}</a></td></tr>` : ''}
+                ${email ? `<tr><td width="60"><strong>Email:</strong></td><td><a href="mailto:${email}" style="color:${colorText}; text-decoration:none;">${email}</a></td></tr>` : ''}
+                ${web ? `<tr><td width="60"><strong>Website:</strong></td><td><a href="https://${web}" target="_blank" style="color:${colorMain}; text-decoration:none;">${web}</a></td></tr>` : ''}
+                ${address ? `<tr><td width="60" valign="top"><strong>Add:</strong></td><td>${address}</td></tr>` : ''}
+            </table>
+            ${ctaHtml}
+        </td>
+    </tr>
+</table>`;
+            }
+            // Gắn vào DOM
+            document.getElementById('signature-render').innerHTML = html;
+        }
+
+        // HÀM SAO CHÉP CHỮ KÝ DẠNG RICH TEXT (Dán thẳng vào Gmail)
+        function copySignature() {
+            const sigDiv = document.getElementById('signature-render');
+            
+            // Xóa selection cũ nếu có
+            window.getSelection().removeAllRanges();
+            
+            // Tạo range chọn toàn bộ nội dung khối Render
+            const range = document.createRange();
+            range.selectNode(sigDiv);
+            window.getSelection().addRange(range);
+            
+            try {
+                // Thực thi lệnh Copy của trình duyệt
+                document.execCommand('copy');
+                alert("✅ Đã sao chép chữ ký thành công!\n\nBây giờ bạn hãy mở Gmail -> Cài đặt (Bánh răng) -> Xem tất cả chế độ cài đặt -> Chữ ký -> Nhấn Ctrl+V để dán vào hộp văn bản nhé.");
+            } catch (err) {
+                alert("Lỗi: Không thể copy. Vui lòng bôi đen và copy thủ công.");
+            }
+            
+            // Bỏ chọn sau khi copy xong
+            window.getSelection().removeAllRanges();
+        }
+
+        // Chạy lần đầu
+        updateSig();
+    </script>
+</body>
+</html>
